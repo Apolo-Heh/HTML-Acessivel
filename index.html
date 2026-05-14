@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="normalize.css" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Formulário de Contato</title>
+  </head>
+  <body>
+    <main class="main">
+      <section class="card" aria-labelledby="titulo-formulario">
+        <h1 id="titulo-formulario">Formulário de contato</h1>
+        <p class="descricao">Preencha os campos abaixo.</p>
+        <p class="mensagem-status" id="form-status" role="status" aria-live="polite"></p>
+
+        <form class="form" action="#" method="post" novalidate>
+          <div class="campo">
+            <label for="nome">Nome completo</label>
+            <input type="text" id="nome" name="nome" autocomplete="name" required aria-describedby="erro-nome" />
+            <p class="erro" id="erro-nome" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label for="email">E-mail</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              inputmode="email"
+              required
+              aria-describedby="erro-email" />
+            <p class="erro" id="erro-email" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label for="telefone">Telefone</label>
+            <input
+              type="tel"
+              id="telefone"
+              name="telefone"
+              autocomplete="tel"
+              inputmode="numeric"
+              maxlength="11"
+              required
+              aria-describedby="erro-telefone" />
+            <p class="erro" id="erro-telefone" hidden></p>
+          </div>
+
+          <div class="campo">
+            <label for="nascimento">Data de nascimento</label>
+            <input
+              type="date"
+              id="nascimento"
+              name="nascimento"
+              autocomplete="bday"
+              required
+              aria-describedby="erro-nascimento" />
+            <p class="erro" id="erro-nascimento" hidden></p>
+          </div>
+
+          <button type="submit">Enviar formulário</button>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const form = document.querySelector(".form");
+      const formStatus = document.getElementById("form-status");
+      const telefone = document.getElementById("telefone");
+      const nome = document.getElementById("nome");
+      const email = document.getElementById("email");
+      const nascimento = document.getElementById("nascimento");
+      const campos = [nome, email, telefone, nascimento];
+      const erros = {
+        nome: document.getElementById("erro-nome"),
+        email: document.getElementById("erro-email"),
+        telefone: document.getElementById("erro-telefone"),
+        nascimento: document.getElementById("erro-nascimento"),
+      };
+
+      telefone.addEventListener("input", () => {
+        telefone.value = telefone.value.replace(/\D+/g, "").slice(0, 11);
+      });
+
+      function limparErros() {
+        formStatus.textContent = "";
+
+        campos.forEach((campo) => {
+          campo.removeAttribute("aria-invalid");
+        });
+
+        Object.values(erros).forEach((erro) => {
+          erro.textContent = "";
+          erro.hidden = true;
+        });
+      }
+
+      function definirErro(campo, mensagem) {
+        campo.setAttribute("aria-invalid", "true");
+        const erro = erros[campo.id];
+        erro.textContent = mensagem;
+        erro.hidden = false;
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        limparErros();
+
+        const nomeValor = nome.value.trim();
+        const emailValor = email.value.trim();
+        const telefoneValor = telefone.value.trim();
+        const nascimentoValor = nascimento.value.trim();
+        let primeiroErro = null;
+
+        if (!nomeValor) {
+          definirErro(nome, "Preencha o nome completo");
+          primeiroErro ??= nome;
+        }
+
+        if (!emailValor || !email.checkValidity() || !emailValor.includes("@")) {
+          definirErro(email, "Preencha um e-mail válido com @");
+          primeiroErro ??= email;
+        }
+
+        if (!telefoneValor || !/^[0-9]{10,11}$/.test(telefoneValor)) {
+          definirErro(telefone, "Preencha um telefone válido com 10 ou 11 números");
+          primeiroErro ??= telefone;
+        }
+
+        if (!nascimentoValor || !/^\d{4}-\d{2}-\d{2}$/.test(nascimentoValor)) {
+          definirErro(nascimento, "Preencha uma data de nascimento válida");
+          primeiroErro ??= nascimento;
+        }
+
+        if (primeiroErro) {
+          formStatus.textContent = "Corrija os campos destacados antes de enviar";
+          primeiroErro.focus();
+          return;
+        }
+
+        formStatus.textContent = "Formulário enviado com sucesso";
+        form.reset();
+      });
+    </script>
+  </body>
+</html>
